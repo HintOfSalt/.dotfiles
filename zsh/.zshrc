@@ -18,7 +18,8 @@ setopt HIST_FIND_NO_DUPS
 setopt INC_APPEND_HISTORY
 
 ### ---- plugins ----
-source <(fzf --zsh)
+source /opt/local/share/fzf/shell/key-bindings.zsh
+source /opt/local/share/fzf/shell/completion.zsh
 fpath=($ZSH/zsh-completions/src $fpath)
 source $ZSH/zsh-autosuggestions/zsh-autosuggestions.zsh
 source $ZSH/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
