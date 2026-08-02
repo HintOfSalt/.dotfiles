@@ -21,14 +21,14 @@ vim.keymap.set("n", "<c-left>", ":vertical resize -2<cr>", { desc = "Increase wi
 vim.keymap.set("n", "<c-right>", ":vertical resize +2<cr>", { desc = "Decrease window vertical size" })
 
 -- Navigate buffers
-vim.keymap.set("n", "<c-l>", ":bnext<cr>", { desc = "Move to next buffer" })
-vim.keymap.set("n", "<c-h>", ":bprevious<cr>", { desc = "Move to previous buffer" })
+vim.keymap.set("n", "<s-l>", ":bnext<cr>", { desc = "Move to next buffer" })
+vim.keymap.set("n", "<s-h>", ":bprevious<cr>", { desc = "Move to previous buffer" })
 
 -- Delete buffer
-vim.keymap.set("n", "<leader>q", ":bdelete<cr>", { desc = "Close current buffer" })
+vim.keymap.set("n", "<leader>q", ":bdelete<cr>", { desc = "Close current buffer", silent = true })
 
 -- Clear highlights on search
-vim.keymap.set("n", "<esc>", ":nohlsearch<cr>", { desc = "Clear highlights on search" })
+vim.keymap.set("n", "<esc>", ":nohlsearch<cr>", { desc = "Clear highlights on search", silent = true })
 
 -- Center on search result
 vim.keymap.set("n", "n", "nzzzv", { desc = "Next search result cursor centered" })
@@ -77,14 +77,16 @@ vim.o.winborder = "rounded"
 vim.o.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 vim.o.mouse = "nvi"
-vim.schedule(function()
-	vim.o.clipboard = "unnamedplus"
-end)
+vim.o.clipboard = "unnamedplus"
 vim.o.autoread = true
 vim.o.backup = false
 vim.o.swapfile = false
 vim.o.undofile = true
-vim.o.undodir = vim.fn.stdpath("data") .. "/undodir"
+do
+	local undodir = vim.fn.stdpath("data") .. "/undodir"
+	vim.fn.mkdir(undodir, "p")
+	vim.o.undodir = undodir
+end
 vim.o.fileencoding = "utf-8"
 vim.o.fileformat = "unix"
 vim.o.fileformats = "unix,dos"
@@ -366,15 +368,17 @@ vim.lsp.config("lua_ls", {
 vim.lsp.enable({ "lua_ls", "gopls", "zls", "html", "ts_ls", "rust_analyzer" })
 
 -- AUTOCOMMANDS --
+local augroup = vim.api.nvim_create_augroup("user.config", {})
+
 vim.api.nvim_create_autocmd("LspAttach", {
 	desc = "Auto-format",
-	group = vim.api.nvim_create_augroup("my.lsp", { clear = true }),
+	group = vim.api.nvim_create_augroup(augroup .. ".lsp", { clear = true }),
 	callback = function(event)
 		local buf = event.buf
 		local client = assert(vim.lsp.get_client_by_id(event.data.client_id))
 
 		if client:supports_method("textDocument/formatting") then
-			local group = vim.api.nvim_create_augroup("my.lsp.format." .. buf, { clear = true })
+			local group = vim.api.nvim_create_augroup(augroup .. ".lsp.format." .. buf, { clear = true })
 
 			vim.api.nvim_create_autocmd("BufWritePre", {
 				group = group,
@@ -389,8 +393,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		end
 	end,
 })
-
-local augroup = vim.api.nvim_create_augroup("user.config", {})
 
 vim.api.nvim_create_autocmd("BufReadPost", {
 	desc = "Return to last edit position when opening files",
