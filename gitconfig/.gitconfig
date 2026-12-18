@@ -1,9 +1,12 @@
 [core]
 	editor = nvim
 	autocrlf = input
+	pager = delta
 [init]
 	defaultBranch = main
 [pull]
 	rebase = false
 [include]
 	path = .gitconfig.user
+[delta]
+	side-by-side = 160
